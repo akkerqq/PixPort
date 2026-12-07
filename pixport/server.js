@@ -51,18 +51,58 @@ function proPrice(now = new Date()) {
  * и поворота, разбросанные без сетки. Детерминированно, чтобы не мигало
  * от отрисовки к отрисовке, но и не складывалось в ряд.
  */
-function snowTile(ink) {
+function snowTile() {
   const W = 150, H = 80;
   let flakes = '';
   for (let i = 0; i < 28; i++) {
     const x = ((i * 67 + 13) % 142) + 4;
     const y = ((i * 41 + 7) % 72) + 4;
-    const s = (9 + (i * 7) % 7) / 100; // 0.09–0.15 от базовой снежинки
+    const s = (9 + (i * 5) % 7) / 100; // 0.09–0.15 от базовой снежинки
     const rot = (i * 53) % 180;
     flakes += `<g transform='translate(${x} ${y}) rotate(${rot}) scale(${s})'><path d='M0-24v48M-20.8-12l41.6 24M20.8-12l-41.6 24'/><path d='M0-13l-5-5M0-13l5-5M0 13l-5 5M0 13l5 5'/></g>`;
   }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><g fill='none' stroke='${ink}' stroke-width='9' stroke-linecap='round'>${flakes}</g></svg>`;
+  // цвет штриха не важен: тайл используется как альфа-маска, а красит его currentColor
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><g fill='none' stroke='#000' stroke-width='9' stroke-linecap='round'>${flakes}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/**
+ * Снег при наведении на кнопки — общий кусок CSS для всех страниц приложения.
+ * Слой рисуется маской в цвет текста, поэтому снежинки контрастны и на светлых
+ * кнопках, и на зелёных/тёмных. Включается только там, где есть настоящее
+ * наведение (на телефоне — по нажатию), и уважает prefers-reduced-motion.
+ */
+function snowCss() {
+  const tile = snowTile();
+  return `
+  button:not(.helpLink):not(.payclose):not(:disabled), .btn {
+    position:relative; overflow:hidden; --snow:${tile};
+  }
+  button:not(.helpLink):not(.payclose):not(:disabled)::after, .btn::after {
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:currentColor; opacity:0;
+    -webkit-mask-image:var(--snow); mask-image:var(--snow);
+    -webkit-mask-repeat:repeat; mask-repeat:repeat;
+    -webkit-mask-size:150px 80px; mask-size:150px 80px;
+    transition:opacity .2s ease;
+  }
+  @media (hover:hover) {
+    button:not(.helpLink):not(.payclose):not(:disabled):hover::after, .btn:hover::after {
+      opacity:.3; animation:btnSnow 2.6s linear infinite;
+    }
+  }
+  @media (hover:none) {
+    button:not(.helpLink):not(.payclose):not(:disabled):active::after, .btn:active::after {
+      opacity:.3; animation:btnSnow 2.6s linear infinite;
+    }
+  }
+  @keyframes btnSnow {
+    from { -webkit-mask-position:0 0; mask-position:0 0; }
+    to { -webkit-mask-position:0 80px; mask-position:0 80px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button::after, .btn::after { animation:none !important; }
+  }`;
 }
 
 /** Брендовый цвет: в декабре — хвойный, после праздников — снова синий. */
@@ -266,6 +306,7 @@ function uploadPage(token, folderName, lang) {
   #status.show { display:block; }
   .count { font-size:34px; font-weight:800; }
   .foot { margin-top:18px; font-size:12px; color:var(--muted); }
+  ${snowCss()}
 </style>
 </head>
 <body>
@@ -800,19 +841,8 @@ function qrPage(token, folder, net) {
   .actions button:hover { filter:brightness(.97); transform:scale(1.05); }
   .actions button:active { transform:scale(.96); }
   .actions button:disabled { opacity:.6; cursor:default; }
-  /* снег вместо иконок: при наведении внутри кнопки падают мелкие снежинки */
-  .actions button { --tex:${snowTile('#000')}; }
-  [data-theme="dark"] .actions button { --tex:${snowTile('#fff')}; }
-  .actions button::after {
-    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    background-image:var(--tex);
-    background-repeat:repeat;
-    background-size:150px 80px;
-    opacity:0; transition:opacity .2s ease;
-  }
-  .actions button:hover::after { opacity:.3; animation:btnSnow 2.6s linear infinite; }
-  @keyframes btnSnow { from { background-position:0 0; } to { background-position:0 80px; } }
-  @media (prefers-reduced-motion: reduce) { .actions button:hover::after { animation:none; } }
+  /* снег на всех кнопках — общий блок (окно QR, телефон, выбор папки) */
+  ${snowCss()}
   .hint { font-size:12px; color:var(--muted); text-align:center; }
   .ipRow { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
   .ipRow button {
@@ -2385,6 +2415,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 h2{font-size:20px;margin:0}p{color:var(--muted);font-size:14px;margin:0;max-width:340px;line-height:1.5}
 button{font-size:16px;font-weight:700;padding:14px 26px;border-radius:14px;border:0;
 background:var(--brand);color:var(--brand-ink);cursor:pointer}button:active{transform:scale(.97)}
+${snowCss()}
 </style></head><body>
 <div class="top"><div class="logo" style="position:relative">PixPort<span id="planBadgeTop" class="${isPro() ? 'pro' : 'free'}">${isPro() ? 'PRO' : 'FREE'}</span></div><button id="themeBtn" title="Тёмная / светлая тема">🌙</button></div>
 <div class="card">
