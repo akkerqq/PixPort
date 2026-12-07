@@ -781,23 +781,23 @@ function qrPage(token, folder, net) {
   .actions button:hover { filter:brightness(.97); transform:scale(1.05); }
   .actions button:active { transform:scale(.96); }
   .actions button:disabled { opacity:.6; cursor:default; }
-  /* снежинка вместо иконок: проступает при наведении и едет за курсором */
+  /* снег вместо иконок: при наведении внутри кнопки падают мелкие снежинки */
   .actions button {
-    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'><path d='M60 12v96M18 36l84 48M102 36L18 84'/><path d='M60 24l-9-9M60 24l9-9M60 96l-9 9M60 96l9 9M25 44l-11-2M25 44l-2-11M95 76l11 2M95 76l2 11M95 44l11-2M95 44l2-11M25 76l-11 2M25 76l-2 11'/></g></svg>");
+    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'><path d='M15 5v20M6.3 9.5l17.4 11M23.7 9.5l-17.4 11'/><path d='M15 8l-2.6-2.6M15 8l2.6-2.6M15 22l-2.6 2.6M15 22l2.6 2.6'/></g></svg>");
   }
   [data-theme="dark"] .actions button {
-    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'><path d='M60 12v96M18 36l84 48M102 36L18 84'/><path d='M60 24l-9-9M60 24l9-9M60 96l-9 9M60 96l9 9M25 44l-11-2M25 44l-2-11M95 76l11 2M95 76l2 11M95 44l11-2M95 44l2-11M25 76l-11 2M25 76l-2 11'/></g></svg>");
+    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'><path d='M15 5v20M6.3 9.5l17.4 11M23.7 9.5l-17.4 11'/><path d='M15 8l-2.6-2.6M15 8l2.6-2.6M15 22l-2.6 2.6M15 22l2.6 2.6'/></g></svg>");
   }
-  /* при наведении снежинка проступает и едет за курсором */
   .actions button::after {
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background-image:var(--tex);
-    background-repeat:no-repeat;
-    background-size:140px 140px;
-    background-position:var(--qx, 50%) var(--qy, 50%);
-    opacity:0; transition:opacity .25s ease, background-position .35s ease-out;
+    background-repeat:repeat;
+    background-size:30px 30px;
+    opacity:0; transition:opacity .2s ease;
   }
-  .actions button:hover::after { opacity:.2; }
+  .actions button:hover::after { opacity:.22; animation:btnSnow 2s linear infinite; }
+  @keyframes btnSnow { from { background-position:0 0; } to { background-position:0 30px; } }
+  @media (prefers-reduced-motion: reduce) { .actions button:hover::after { animation:none; } }
   .hint { font-size:12px; color:var(--muted); text-align:center; }
   .ipRow { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
   .ipRow button {
@@ -1578,15 +1578,6 @@ if (payBtn) {
   payBtn.addEventListener('mouseenter', () => { payBtn.textContent = 'PRO'; });
   payBtn.addEventListener('mouseleave', () => { payBtn.textContent = t('proPay'); });
 }
-// QR-текстура на кнопках едет за курсором (позиция — в CSS-переменных,
-// transition на background-position даёт плавное отставание)
-document.querySelectorAll('.actions button').forEach(b => {
-  b.addEventListener('mousemove', e => {
-    const r = b.getBoundingClientRect();
-    b.style.setProperty('--qx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-    b.style.setProperty('--qy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-  });
-});
 </script>
 </body>
 </html>`;

@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const BRAND = '#3d52f0';
+// в декабре эмблема хвойная, как и весь бренд; после праздников — снова синяя
+const now = new Date();
+const BRAND = (now.getFullYear() === 2026 && now.getMonth() === 11) ? '#116b45' : '#3d52f0';
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect x="16" y="16" width="480" height="480" rx="112" fill="${BRAND}"/>
