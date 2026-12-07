@@ -520,6 +520,7 @@ async function sendFiles(el) {
   el.value = ''; // сброс: повторный выбор того же файла снова сработает
   if (!files || !files.length || sending) return;
   sending = true;
+  const hi = document.getElementById('nyHi'); if (hi) hi.style.display = 'none'; // поздравление уступает место прогрессу
   const st = document.getElementById('status');
   const wrap = document.getElementById('upWrap');
   const bar = document.getElementById('upBar');
@@ -707,6 +708,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && se
 function qrPage(token, folder, net) {
   const price = proPrice();
   const promo = price < 690;
+  const ny = promo; // декабрь: хвойный акцент кнопок и поздравление
   // цена тихой строкой в модалке: акция видна, но не спорит с QR
   const proPriceHtml = promo
     ? `<s>690 ₽</s> <b>${price} ₽</b><span class="proPriceNote">новогодняя цена до 31 декабря</span>`
@@ -858,6 +860,10 @@ function qrPage(token, folder, net) {
   }
   #proPayBtn:hover { transform:scale(1.05); background-color:#ffb700; color:#2a1e00; box-shadow:0 6px 24px rgba(255,183,0,.45); }
   #proPayBtn:active { transform:scale(.98); }
+  /* --- декабрь: хвойный акцент кнопок (ховер остаётся золотым) --- */
+  body.ny #goProBtn, body.ny #proPayBtn { background:#116b45; }
+  body.ny #goProBtn:hover, body.ny #proPayBtn:hover { background-color:#ffb700; color:#2a1e00; }
+  .nyHi { font-size:12.5px; color:var(--muted); text-align:center; max-width:100%; }
   .proPrice { text-align:center; font-size:13.5px; color:var(--muted); margin-top:12px; line-height:1.5; }
   .proPrice b { color:var(--brand); font-size:17px; }
   .proPrice s { color:var(--muted); margin-right:5px; }
@@ -865,7 +871,7 @@ function qrPage(token, folder, net) {
   .proPayHint { text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
-<body>
+<body${ny ? ' class="ny"' : ''}>
   <div class="top">
     <div class="logo" style="position:relative">PixPort<span id="planBadgeTop" class="${isPro() ? 'pro' : 'free'}">${isPro() ? 'PRO' : 'FREE'}</span></div>
     <div style="display:flex;gap:8px">
@@ -879,6 +885,7 @@ function qrPage(token, folder, net) {
   ${netWarn}
   <div id="qr"><img id="qrimg" alt="QR"></div>
   <div class="status" id="status" data-i="status_wait">Ожидание телефона…</div>
+  ${ny ? '<div class="nyHi" id="nyHi" data-i="nyHi">С наступающим Новым годом!</div>' : ''}
   <div class="actions">
     <button id="newQrBtn" onclick="newQr()" data-i="btn_new" style="font-size:15.5px;padding:11px 24px">Новый QR</button>
     <button id="chatBtn" onclick="openChat()" style="font-size:15.5px;padding:11px 24px"><span data-i="btn_chat">💬 Чат</span><span id="chatBadge" style="display:none;color:#fff;background:var(--err);border-radius:999px;font-size:10px;font-weight:800;padding:1px 7px;margin-left:6px;vertical-align:2px"></span></button>
@@ -1598,6 +1605,7 @@ ru: {
   planFree: 'Бесплатно · 960px', planPro: 'Pro · оригинал',
   autoStart: 'Запускаться вместе с Windows',
   notifyLabel: 'Показывать уведомления Windows',
+  nyHi: 'С наступающим Новым годом!',
   updTitle: 'Обновления',
   updIdle: 'Нажми «Проверить» — сравним твою версию с GitHub.',
   updCheck: 'Проверить', updDl: 'Скачать',
@@ -1678,6 +1686,7 @@ en: {
   planFree: 'Free · 960px', planPro: 'Pro · original',
   autoStart: 'Start with Windows',
   notifyLabel: 'Show Windows notifications',
+  nyHi: 'Happy New Year!',
   updTitle: 'Updates',
   updIdle: 'Hit “Check” — we compare your version with GitHub.',
   updCheck: 'Check', updDl: 'Download',

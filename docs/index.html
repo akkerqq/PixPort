@@ -7,6 +7,7 @@
 <meta name="description" content="PixPort: наведи камеру на QR-код — фото с телефона сразу окажется в папке на компьютере. Без проводов, мессенджеров и облаков.">
 <style>
 :root{--bg:#fff;--fg:#111;--muted:#555;--line:#e5e5e5;--accent:#3d52f0;--card:#fafafa}
+html.ny{--accent:#116b45} /* декабрь: хвойный акцент вместо синего */
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
@@ -15,7 +16,13 @@ nav{display:flex;gap:18px;align-items:center;justify-content:space-between;paddi
 nav .logo{font-weight:700;font-size:20px;text-decoration:none;color:var(--fg)}
 nav .links a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:15px}
 nav .links a:hover{color:var(--fg)}
-.hero{padding:56px 0 36px;text-align:center}
+.hero{padding:56px 0 36px;text-align:center;position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}
+.snow{display:none;position:absolute;inset:0;pointer-events:none;z-index:0}
+html.ny .snow{display:block}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#c3cdf0;opacity:.65;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-16px)}to{transform:translateY(430px)}}
+@media (prefers-reduced-motion: reduce){.snow{display:none!important}}
 .hero h1{font-size:34px;margin:0 0 12px;line-height:1.25}
 .hero p{color:var(--muted);font-size:18px;margin:0 0 24px}
 .btn{display:inline-block;padding:12px 28px;border-radius:10px;text-decoration:none;font-size:17px;margin:4px 6px}
@@ -51,6 +58,7 @@ footer a{color:var(--muted);margin-right:16px}
 .paystatus{display:none;margin-top:6px;font-size:14px;color:var(--muted)}
 .payclose{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;text-decoration:underline}
 </style>
+<script>try{if(new Date().getFullYear()===2026&&new Date().getMonth()===11)document.documentElement.className+=' ny';}catch(e){}</script>
 </head>
 <body>
 <header><div class="wrap"><nav>
@@ -60,6 +68,7 @@ footer a{color:var(--muted);margin-right:16px}
 
 <main class="wrap">
 <div class="hero">
+<div class="snow" id="snow" aria-hidden="true"></div>
 <h1>Фото с телефона — сразу в нужную папку на ПК</h1>
 <p>Наведи камеру на QR-код, сними фото — оно уже на компьютере.<br>Без проводов, мессенджеров и облаков.</p>
 <a class="btn primary" href="#download">Скачать для Windows</a>
@@ -167,6 +176,21 @@ function paySoon(method){
   tk.appendChild(t1);tk.appendChild(t2);tk.appendChild(t3);tk.appendChild(cp);tk.appendChild(tg);
   tk.style.display='block';
 }
+</script>
+<script>
+(function(){
+  var s=document.getElementById('snow');
+  if(!s||!document.documentElement.classList.contains('ny'))return;
+  for(var i=0;i<20;i++){
+    var f=document.createElement('span');f.className='flake';
+    var sz=3+(i%3);
+    f.style.left=((i*53+11)%100)+'%';
+    f.style.width=sz+'px';f.style.height=sz+'px';
+    f.style.animationDuration=(9+(i*7)%9)+'s';
+    f.style.animationDelay=(-(i*1.3)%12)+'s';
+    s.appendChild(f);
+  }
+})();
 </script>
 </body>
 </html>
