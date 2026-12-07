@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('pixport', {
   /** Автозапуск Windows. */
   autostartStatus: () => ipcRenderer.invoke('autostart-status'),
   autostartSet: on => ipcRenderer.invoke('autostart-set', on),
+  /** Уведомления Windows (свёрнуто в трей и т.п.). */
+  notifyStatus: () => ipcRenderer.invoke('notify-status'),
+  notifySet: on => ipcRenderer.invoke('notify-set', on),
   /** Подогнать высоту окна под контент (main.js упирает в экран). */
   fitWindow: h => ipcRenderer.invoke('fit-window', h),
   isDesktop: true,

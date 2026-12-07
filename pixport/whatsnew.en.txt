@@ -1,3 +1,5 @@
 **New Year Pro price** — 490 ₽ instead of 690 until December 31. Pay via SBP; key and receipt via @akka_manager.
 
-**Holiday mood** — a garland and a New Year price badge in the QR window. Happy New Year!
+**No more dead QR** — the code lives while the window is open and no longer dies mid-upload on big videos.
+
+**Windows notifications** can be turned off in settings if the tray popup gets in the way. Happy New Year!

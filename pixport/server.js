@@ -934,9 +934,13 @@ function qrPage(token, folder, net) {
         <button id="updBtn" onclick="updCheck()" style="font-size:13px;padding:9px 16px" data-i="updCheck">Проверить</button>
         <button id="updDl" onclick="updGo()" style="display:none;font-size:13px;padding:9px 16px" data-i="updDl">Скачать</button>
       </div>
-      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px;cursor:pointer">
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px;cursor:pointer">
         <input type="checkbox" id="autoChk" style="width:18px;height:18px;accent-color:var(--brand)">
         <span data-i="autoStart">Запускаться вместе с Windows</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px;cursor:pointer">
+        <input type="checkbox" id="notifyChk" style="width:18px;height:18px;accent-color:var(--brand)">
+        <span data-i="notifyLabel">Показывать уведомления Windows</span>
       </label>
       <div style="font-size:14px;font-weight:700;margin-bottom:8px" data-i="menuTitle">Пункт в меню проводника</div>
       <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px" data-i="menuDesc">Добавляет «Показать QR» в правый клик по папке. Трогать нужно один раз — дальше оно просто работает.</div>
@@ -1034,6 +1038,7 @@ function openSettings() {
     document.getElementById('menuBtn').style.display = '';
     refreshMenuBtn();
     autoSync();
+    notifySync();
   }
   loadIps();
   loadSub();
@@ -1046,6 +1051,18 @@ async function autoSync() {
   c.onchange = async () => {
     const r = await window.pixport.autostartSet(c.checked).catch(() => null);
     if (!r || !r.ok) c.checked = !c.checked; // не вышло — вернуть как было
+  };
+}
+
+/* --- уведомления Windows --- */
+async function notifySync() {
+  const c = document.getElementById('notifyChk');
+  if (!c) return;
+  if (!window.pixport || !window.pixport.notifyStatus) { c.disabled = true; return; } // страница в браузере — моста нет
+  try { c.checked = !!(await window.pixport.notifyStatus()); } catch (e) { return; }
+  c.onchange = async () => {
+    const r = await window.pixport.notifySet(c.checked).catch(() => null);
+    if (!r || !r.ok) c.checked = !c.checked;
   };
 }
 
@@ -1580,6 +1597,7 @@ ru: {
   pcCodeHint: 'Код этого ПК для именного ключа — пришли его в поддержку вместе с оплатой:',
   planFree: 'Бесплатно · 960px', planPro: 'Pro · оригинал',
   autoStart: 'Запускаться вместе с Windows',
+  notifyLabel: 'Показывать уведомления Windows',
   updTitle: 'Обновления',
   updIdle: 'Нажми «Проверить» — сравним твою версию с GitHub.',
   updCheck: 'Проверить', updDl: 'Скачать',
@@ -1659,6 +1677,7 @@ en: {
   pcCodeHint: 'This PC’s code for a personal key — send it to support along with your payment:',
   planFree: 'Free · 960px', planPro: 'Pro · original',
   autoStart: 'Start with Windows',
+  notifyLabel: 'Show Windows notifications',
   updTitle: 'Updates',
   updIdle: 'Hit “Check” — we compare your version with GitHub.',
   updCheck: 'Check', updDl: 'Download',
@@ -2366,9 +2385,13 @@ background:var(--brand);color:var(--brand-ink);cursor:pointer}button:active{tran
 <button id="updBtn" style="font-size:13px;padding:9px 16px" data-i="updCheck">Проверить</button>
 <button id="updDl" style="display:none;font-size:13px;padding:9px 16px" data-i="updDl">Скачать</button>
 </div>
-<label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px;cursor:pointer">
+<label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px;cursor:pointer">
 <input type="checkbox" id="autoChk" style="width:18px;height:18px;accent-color:var(--brand)">
 <span data-i="autoStart">Запускаться вместе с Windows</span>
+</label>
+<label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px;cursor:pointer">
+<input type="checkbox" id="notifyChk" style="width:18px;height:18px;accent-color:var(--brand)">
+<span data-i="notifyLabel">Показывать уведомления Windows</span>
 </label>
 <div style="font-size:14px;font-weight:700;margin-bottom:8px" data-i="menuTitle">Пункт в меню проводника</div>
 <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px" data-i="menuDesc">Добавляет «Показать QR» в правый клик по папке. Трогать нужно один раз — дальше оно просто работает.</div>
@@ -2572,6 +2595,16 @@ if (window.pixport) {
     const r = await window.pixport.autostartSet(autoChk.checked).catch(() => null);
     if (!r || !r.ok) autoChk.checked = !autoChk.checked; // не вышло — вернуть как было
   };
+
+  // --- уведомления Windows ---
+  const notifyChk = document.getElementById('notifyChk');
+  if (notifyChk && window.pixport && window.pixport.notifyStatus) {
+    (async () => { try { notifyChk.checked = !!(await window.pixport.notifyStatus()); } catch (e) {} })();
+    notifyChk.onchange = async () => {
+      const r = await window.pixport.notifySet(notifyChk.checked).catch(() => null);
+      if (!r || !r.ok) notifyChk.checked = !notifyChk.checked;
+    };
+  } else if (notifyChk) { notifyChk.disabled = true; }
 
   sync();
 

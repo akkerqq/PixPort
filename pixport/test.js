@@ -114,6 +114,7 @@ function postJson(url, obj) {
   const page = await get(`${BASE}/?folder=${encodeURIComponent(FOLDER)}`);
   check('окно QR отдаёт 200', page.code === 200);
   check('галочка автозапуска в окне QR', page.body.includes('id="autoChk"') && page.body.includes('autostartSet'));
+  check('галочка уведомлений Windows в окне QR', page.body.includes('id="notifyChk"') && page.body.includes('notifySet'));
   check('автоподгон окна', page.body.includes('fitWin') && page.body.includes('__fitSoon'));
   check('бейдж FREE/PRO + кнопка и модалка Pro', page.body.includes('id="planBadgeTop"') && page.body.includes('id="goProBtn"') && page.body.includes('id="proOverlay"') && page.body.includes('proPay') && page.body.includes('id="proPrice"'));
   const token = (page.body.match(/const token = '([^']+)'/) || [])[1];

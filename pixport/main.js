@@ -111,7 +111,7 @@ function createWindow() {
     e.preventDefault();
     win.hide();
     diag('окно скрыто в трей, хоткей жив');
-    if (!trayNotified && Notification.isSupported()) {
+    if (!trayNotified && notificationsEnabled() && Notification.isSupported()) {
       trayNotified = true;
       try { new Notification({ title: 'PixPort', body: 'Свёрнуто в трей. Ctrl+Alt+Q продолжает работать.' }).show(); } catch (err) {}
     }
@@ -261,6 +261,32 @@ ipcMain.handle('fit-window', (e, h) => {
   const [w] = win.getContentSize();
   win.setContentSize(w, Math.min(want, maxH), true);
   if (!win.__fitted) { win.__fitted = true; win.center(); }
+});
+
+/* --- уведомления Windows (галочка в настройках) ---
+ * Тестеров раздражало всплывающее «Свёрнуто в трей» при каждом закрытии окна.
+ * Флаг живёт в settings.json профиля, поэтому переживает перезапуск. */
+
+function settingsFile() {
+  return path.join(app.getPath('userData'), 'settings.json');
+}
+function readSettings() {
+  try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) || {}; } catch (e) { return {}; }
+}
+function notificationsEnabled() {
+  return readSettings().notify !== false; // по умолчанию включены, как раньше
+}
+ipcMain.handle('notify-status', () => notificationsEnabled());
+ipcMain.handle('notify-set', (e, on) => {
+  try {
+    const f = settingsFile();
+    const next = { ...readSettings(), notify: !!on };
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify(next, null, 2));
+    return { ok: true, notify: !!on };
+  } catch (err) {
+    return { ok: false, error: String((err && err.message) || err) };
+  }
 });
 
 /* --- автозапуск Windows (галочка в настройках) --- */
