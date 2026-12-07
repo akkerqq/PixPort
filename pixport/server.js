@@ -46,6 +46,25 @@ const SESSION_IDLE = 24 * 60 * 60 * 1000;
 function proPrice(now = new Date()) {
   return now.getFullYear() === 2026 && now.getMonth() === 11 ? 490 : 690;
 }
+/**
+ * Хаотичный тайл снега для ховера кнопок: мелкие снежинки разного размера
+ * и поворота, разбросанные без сетки. Детерминированно, чтобы не мигало
+ * от отрисовки к отрисовке, но и не складывалось в ряд.
+ */
+function snowTile(ink) {
+  const W = 150, H = 80;
+  let flakes = '';
+  for (let i = 0; i < 28; i++) {
+    const x = ((i * 67 + 13) % 142) + 4;
+    const y = ((i * 41 + 7) % 72) + 4;
+    const s = (9 + (i * 7) % 7) / 100; // 0.09–0.15 от базовой снежинки
+    const rot = (i * 53) % 180;
+    flakes += `<g transform='translate(${x} ${y}) rotate(${rot}) scale(${s})'><path d='M0-24v48M-20.8-12l41.6 24M20.8-12l-41.6 24'/><path d='M0-13l-5-5M0-13l5-5M0 13l-5 5M0 13l5 5'/></g>`;
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><g fill='none' stroke='${ink}' stroke-width='9' stroke-linecap='round'>${flakes}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 /** Брендовый цвет: в декабре — хвойный, после праздников — снова синий. */
 function brandInk(dark) {
   if (proPrice() < 690) return dark ? '#2e9e6d' : '#116b45';
@@ -782,21 +801,17 @@ function qrPage(token, folder, net) {
   .actions button:active { transform:scale(.96); }
   .actions button:disabled { opacity:.6; cursor:default; }
   /* снег вместо иконок: при наведении внутри кнопки падают мелкие снежинки */
-  .actions button {
-    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'><path d='M15 5v20M6.3 9.5l17.4 11M23.7 9.5l-17.4 11'/><path d='M15 8l-2.6-2.6M15 8l2.6-2.6M15 22l-2.6 2.6M15 22l2.6 2.6'/></g></svg>");
-  }
-  [data-theme="dark"] .actions button {
-    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'><path d='M15 5v20M6.3 9.5l17.4 11M23.7 9.5l-17.4 11'/><path d='M15 8l-2.6-2.6M15 8l2.6-2.6M15 22l-2.6 2.6M15 22l2.6 2.6'/></g></svg>");
-  }
+  .actions button { --tex:${snowTile('#000')}; }
+  [data-theme="dark"] .actions button { --tex:${snowTile('#fff')}; }
   .actions button::after {
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background-image:var(--tex);
     background-repeat:repeat;
-    background-size:30px 30px;
+    background-size:150px 80px;
     opacity:0; transition:opacity .2s ease;
   }
-  .actions button:hover::after { opacity:.22; animation:btnSnow 2s linear infinite; }
-  @keyframes btnSnow { from { background-position:0 0; } to { background-position:0 30px; } }
+  .actions button:hover::after { opacity:.3; animation:btnSnow 2.6s linear infinite; }
+  @keyframes btnSnow { from { background-position:0 0; } to { background-position:0 80px; } }
   @media (prefers-reduced-motion: reduce) { .actions button:hover::after { animation:none; } }
   .hint { font-size:12px; color:var(--muted); text-align:center; }
   .ipRow { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
