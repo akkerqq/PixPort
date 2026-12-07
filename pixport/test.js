@@ -107,6 +107,7 @@ function postJson(url, obj) {
   // 0. окно выбора папки (до создания сессий): патчноут «что нового»
   const pick0 = await get(`${BASE}/`);
   check('что нового: окно + текст 1.2.1', pick0.body.includes('id="wnOverlay"') && pick0.body.includes('pixport-wn-seen') && pick0.body.includes('Новогодняя цена Pro'), 'патчноута нет');
+  check('что нового: вход из настроек', pick0.body.includes('id="wnBtn"') && pick0.body.includes('function openWhats'));
   const wimg = await get(`${BASE}/assets/whatsnew.png`);
   check('что нового: баннер отдаётся', wimg.code === 200 && (wimg.headers['content-type'] || '').includes('image/png'), wimg.code + '');
 
@@ -115,6 +116,7 @@ function postJson(url, obj) {
   check('окно QR отдаёт 200', page.code === 200);
   check('галочка автозапуска в окне QR', page.body.includes('id="autoChk"') && page.body.includes('autostartSet'));
   check('галочка уведомлений Windows в окне QR', page.body.includes('id="notifyChk"') && page.body.includes('notifySet'));
+  check('кнопка «Что нового?» в настройках QR', page.body.includes('id="wnBtn"') && page.body.includes('openWhats') && page.body.includes('id="wnOverlay"'));
   check('автоподгон окна', page.body.includes('fitWin') && page.body.includes('__fitSoon'));
   check('бейдж FREE/PRO + кнопка и модалка Pro', page.body.includes('id="planBadgeTop"') && page.body.includes('id="goProBtn"') && page.body.includes('id="proOverlay"') && page.body.includes('proPay') && page.body.includes('id="proPrice"'));
   const token = (page.body.match(/const token = '([^']+)'/) || [])[1];

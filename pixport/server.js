@@ -46,6 +46,11 @@ const SESSION_IDLE = 24 * 60 * 60 * 1000;
 function proPrice(now = new Date()) {
   return now.getFullYear() === 2026 && now.getMonth() === 11 ? 490 : 690;
 }
+/** Брендовый цвет: в декабре — хвойный, после праздников — снова синий. */
+function brandInk(dark) {
+  if (proPrice() < 690) return dark ? '#2e9e6d' : '#116b45';
+  return dark ? '#4d5ff0' : '#3d52f0';
+}
 
 /** Активные сессии: token -> { folder, created, received, closed } */
 const sessions = new Map();
@@ -172,13 +177,13 @@ function uploadPage(token, folderName, lang) {
   :root {
     color-scheme:light;
     --bg:#f2f4fb; --card:#ffffff; --ink:#181b2e; --muted:#6d7394;
-    --line:#e3e7f4; --brand:#3d52f0; --brand-ink:#fff; --soft:#edf0ff;
+    --line:#e3e7f4; --brand:${brandInk(false)}; --brand-ink:#fff; --soft:#edf0ff;
     --ok:#1d9e57; --err:#cf3a3a; --shadow:0 10px 30px rgba(35,45,110,.10);
   }
   [data-theme="dark"] {
     color-scheme:dark;
     --bg:#0d0d0f; --card:#161619; --ink:#f0f0f2; --muted:#8e8e96;
-    --line:#2a2a2e; --brand:#4d5ff0; --brand-ink:#fff; --soft:#1f1f24;
+    --line:#2a2a2e; --brand:${brandInk(true)}; --brand-ink:#fff; --soft:#1f1f24;
     --ok:#6ee7a0; --err:#ff8f8f; --shadow:0 12px 40px rgba(0,0,0,.6);
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -727,14 +732,14 @@ function qrPage(token, folder, net) {
   :root {
     color-scheme:light;
     --bg:#f2f4fb; --card:#ffffff; --ink:#181b2e; --muted:#6d7394;
-    --line:#e3e7f4; --brand:#3d52f0; --brand-ink:#fff; --soft:#edf0ff;
+    --line:#e3e7f4; --brand:${brandInk(false)}; --brand-ink:#fff; --soft:#edf0ff;
     --ok:#1d9e57; --err:#cf3a3a; --shadow:0 10px 30px rgba(35,45,110,.10);
     --qr-glow:0 12px 50px rgba(61,82,240,.25);
   }
   [data-theme="dark"] {
     color-scheme:dark;
     --bg:#0d0d0f; --card:#161619; --ink:#f0f0f2; --muted:#8e8e96;
-    --line:#2a2a2e; --brand:#4d5ff0; --brand-ink:#fff; --soft:#1f1f24;
+    --line:#2a2a2e; --brand:${brandInk(true)}; --brand-ink:#fff; --soft:#1f1f24;
     --ok:#6ee7a0; --err:#ff8f8f; --shadow:0 12px 40px rgba(0,0,0,.6);
     --qr-glow:0 12px 50px rgba(0,0,0,.55);
   }
@@ -776,23 +781,23 @@ function qrPage(token, folder, net) {
   .actions button:hover { filter:brightness(.97); transform:scale(1.05); }
   .actions button:active { transform:scale(.96); }
   .actions button:disabled { opacity:.6; cursor:default; }
-  /* текстура каждой кнопки — своя переменная */
-  #newQrBtn { --tex:url(/assets/qrtex-dark.png); }
-  #openBtn { --tex:url(/assets/folder-dark.png); }
-  #pickBtn { --tex:url(/assets/swap-dark.png); }
-  [data-theme="dark"] #newQrBtn { --tex:url(/assets/qrtex-light.png); }
-  [data-theme="dark"] #openBtn { --tex:url(/assets/folder-light.png); }
-  [data-theme="dark"] #pickBtn { --tex:url(/assets/swap-light.png); }
-  /* при наведении текстура проступает и едет за курсором */
+  /* снежинка вместо иконок: проступает при наведении и едет за курсором */
+  .actions button {
+    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'><path d='M60 12v96M18 36l84 48M102 36L18 84'/><path d='M60 24l-9-9M60 24l9-9M60 96l-9 9M60 96l9 9M25 44l-11-2M25 44l-2-11M95 76l11 2M95 76l2 11M95 44l11-2M95 44l2-11M25 76l-11 2M25 76l-2 11'/></g></svg>");
+  }
+  [data-theme="dark"] .actions button {
+    --tex:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'><path d='M60 12v96M18 36l84 48M102 36L18 84'/><path d='M60 24l-9-9M60 24l9-9M60 96l-9 9M60 96l9 9M25 44l-11-2M25 44l-2-11M95 76l11 2M95 76l2 11M95 44l11-2M95 44l2-11M25 76l-11 2M25 76l-2 11'/></g></svg>");
+  }
+  /* при наведении снежинка проступает и едет за курсором */
   .actions button::after {
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background-image:var(--tex);
     background-repeat:no-repeat;
-    background-size:200px 200px;
+    background-size:140px 140px;
     background-position:var(--qx, 50%) var(--qy, 50%);
     opacity:0; transition:opacity .25s ease, background-position .35s ease-out;
   }
-  .actions button:hover::after { opacity:.16; }
+  .actions button:hover::after { opacity:.2; }
   .hint { font-size:12px; color:var(--muted); text-align:center; }
   .ipRow { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
   .ipRow button {
@@ -860,9 +865,6 @@ function qrPage(token, folder, net) {
   }
   #proPayBtn:hover { transform:scale(1.05); background-color:#ffb700; color:#2a1e00; box-shadow:0 6px 24px rgba(255,183,0,.45); }
   #proPayBtn:active { transform:scale(.98); }
-  /* --- декабрь: хвойный акцент кнопок (ховер остаётся золотым) --- */
-  body.ny #goProBtn, body.ny #proPayBtn { background:#116b45; }
-  body.ny #goProBtn:hover, body.ny #proPayBtn:hover { background-color:#ffb700; color:#2a1e00; }
   .nyHi { font-size:12.5px; color:var(--muted); text-align:center; max-width:100%; }
   .proPrice { text-align:center; font-size:13.5px; color:var(--muted); margin-top:12px; line-height:1.5; }
   .proPrice b { color:var(--brand); font-size:17px; }
@@ -871,7 +873,7 @@ function qrPage(token, folder, net) {
   .proPayHint { text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
-<body${ny ? ' class="ny"' : ''}>
+<body>
   <div class="top">
     <div class="logo" style="position:relative">PixPort<span id="planBadgeTop" class="${isPro() ? 'pro' : 'free'}">${isPro() ? 'PRO' : 'FREE'}</span></div>
     <div style="display:flex;gap:8px">
@@ -937,9 +939,12 @@ function qrPage(token, folder, net) {
       <div style="font-size:12px;color:var(--muted);margin-bottom:10px"><span data-i="pcCodeHint">Код этого ПК для именного ключа — пришли его в поддержку вместе с оплатой:</span><br><code id="pcCode" style="font-size:12px;color:var(--ink)">…</code> <button id="pcCopy" onclick="pcCopyCode()" style="font-size:12px;padding:5px 10px" data-i="copyBtn">Копировать</button></div>
       <div style="font-size:14px;font-weight:700;margin-bottom:8px" data-i="updTitle">Обновления</div>
       <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px" id="updStatus" data-i="updIdle">Нажми «Проверить» — сравним твою версию с GitHub.</div>
-      <div style="display:flex;gap:8px;margin-bottom:14px">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
         <button id="updBtn" onclick="updCheck()" style="font-size:13px;padding:9px 16px" data-i="updCheck">Проверить</button>
         <button id="updDl" onclick="updGo()" style="display:none;font-size:13px;padding:9px 16px" data-i="updDl">Скачать</button>
+      </div>
+      <div style="margin-bottom:14px">
+        <button id="wnBtn" onclick="openWhats()" style="font-size:13px;padding:9px 16px" data-i="wnBtn">Что нового?</button>
       </div>
       <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px;cursor:pointer">
         <input type="checkbox" id="autoChk" style="width:18px;height:18px;accent-color:var(--brand)">
@@ -966,6 +971,14 @@ function qrPage(token, folder, net) {
       </ol>
       <div class="note" data-i="helpNote">Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт, пока открыто окно программы. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).</div>
       <div class="closeRow"><button onclick="closeHelp()" data-i="btn_ok">Понятно</button></div>
+    </div>
+  </div>
+  <div class="overlay" id="wnOverlay" onclick="if(event.target===this)closeWhats()">
+    <div class="sheet">
+      <h3><span data-i="whatsTitle">Что нового</span> · v${APP_VERSION}</h3>
+      <div id="wnBodyRu" style="font-size:14px;line-height:1.65">${whatsnew('ru')}</div>
+      <div id="wnBodyEn" style="display:none;font-size:14px;line-height:1.65">${whatsnew('en')}</div>
+      <div class="closeRow"><button onclick="closeWhats()" data-i="btn_ok">Понятно</button></div>
     </div>
   </div>
   <div class="overlay" id="proOverlay" onclick="if(event.target===this)closePro()">
@@ -1321,6 +1334,14 @@ function cleanCancel() {
 }
 function openHelp() { document.getElementById('helpOverlay').classList.add('open'); }
 function closeHelp() { document.getElementById('helpOverlay').classList.remove('open'); }
+/* «Что нового» можно перечитать из настроек, не дожидаясь следующей версии */
+function openWhats() {
+  const isEn = (typeof __LANG !== 'undefined' && __LANG === 'en');
+  const ru = document.getElementById('wnBodyRu'), en = document.getElementById('wnBodyEn');
+  if (ru && en) { ru.style.display = isEn ? 'none' : ''; en.style.display = isEn ? '' : 'none'; }
+  document.getElementById('wnOverlay').classList.add('open');
+}
+function closeWhats() { document.getElementById('wnOverlay').classList.remove('open'); }
 function closeQr() {
   navigator.sendBeacon('/api/close?t=' + token);
   if (desktop) setTimeout(() => window.close(), 250);
@@ -1606,6 +1627,7 @@ ru: {
   autoStart: 'Запускаться вместе с Windows',
   notifyLabel: 'Показывать уведомления Windows',
   nyHi: 'С наступающим Новым годом!',
+  wnBtn: 'Что нового?',
   updTitle: 'Обновления',
   updIdle: 'Нажми «Проверить» — сравним твою версию с GitHub.',
   updCheck: 'Проверить', updDl: 'Скачать',
@@ -1687,6 +1709,7 @@ en: {
   autoStart: 'Start with Windows',
   notifyLabel: 'Show Windows notifications',
   nyHi: 'Happy New Year!',
+  wnBtn: 'What\'s new?',
   updTitle: 'Updates',
   updIdle: 'Hit “Check” — we compare your version with GitHub.',
   updCheck: 'Check', updDl: 'Download',
@@ -2339,8 +2362,8 @@ async function handleRequest(req, res) {
       if (!folder) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><script>(function(){try{var t=localStorage.getItem('pixport-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script><style>
-:root{color-scheme:light;--bg:#f2f4fb;--card:#fff;--ink:#181b2e;--muted:#6d7394;--line:#e3e7f4;--brand:#3d52f0;--brand-ink:#fff;--soft:#edf0ff;--ok:#1d9e57;--err:#cf3a3a;--shadow:0 10px 30px rgba(35,45,110,.10)}
-[data-theme="dark"]{color-scheme:dark;--bg:#0d0d0f;--card:#161619;--ink:#f0f0f2;--muted:#8e8e96;--line:#2a2a2e;--brand:#4d5ff0;--brand-ink:#fff;--soft:#1f1f24;--ok:#6ee7a0;--err:#ff8f8f;--shadow:0 12px 40px rgba(0,0,0,.6)}
+:root{color-scheme:light;--bg:#f2f4fb;--card:#fff;--ink:#181b2e;--muted:#6d7394;--line:#e3e7f4;--brand:${brandInk(false)};--brand-ink:#fff;--soft:#edf0ff;--ok:#1d9e57;--err:#cf3a3a;--shadow:0 10px 30px rgba(35,45,110,.10)}
+[data-theme="dark"]{color-scheme:dark;--bg:#0d0d0f;--card:#161619;--ink:#f0f0f2;--muted:#8e8e96;--line:#2a2a2e;--brand:${brandInk(true)};--brand-ink:#fff;--soft:#1f1f24;--ok:#6ee7a0;--err:#ff8f8f;--shadow:0 12px 40px rgba(0,0,0,.6)}
 *{margin:0;padding:0;box-sizing:border-box}
 *,*::before,*::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease}
 html,body{height:100%}
@@ -2390,9 +2413,12 @@ background:var(--brand);color:var(--brand-ink);cursor:pointer}button:active{tran
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px"><span data-i="pcCodeHint">Код этого ПК для именного ключа — пришли его в поддержку вместе с оплатой:</span><br><code id="pcCode" style="font-size:12px;color:var(--ink)">…</code> <button id="pcCopy" style="font-size:12px;padding:5px 10px" data-i="copyBtn">Копировать</button></div>
 <div style="font-size:14px;font-weight:700;margin-bottom:8px" data-i="updTitle">Обновления</div>
 <div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px" id="updStatus" data-i="updIdle">Нажми «Проверить» — сравним твою версию с GitHub.</div>
-<div style="display:flex;gap:8px;margin-bottom:14px">
+<div style="display:flex;gap:8px;margin-bottom:10px">
 <button id="updBtn" style="font-size:13px;padding:9px 16px" data-i="updCheck">Проверить</button>
 <button id="updDl" style="display:none;font-size:13px;padding:9px 16px" data-i="updDl">Скачать</button>
+</div>
+<div style="margin-bottom:14px">
+<button id="wnBtn" onclick="openWhats()" style="font-size:13px;padding:9px 16px" data-i="wnBtn">Что нового?</button>
 </div>
 <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px;cursor:pointer">
 <input type="checkbox" id="autoChk" style="width:18px;height:18px;accent-color:var(--brand)">
@@ -2447,6 +2473,15 @@ function whide(){wov.style.display='none';try{localStorage.setItem(k,'${APP_VERS
 document.getElementById('wnOk').onclick=whide;
 wov.onclick=function(e){if(e.target===wov)whide();};
 if(seen!=='${APP_VERSION}')wov.style.display='flex';})();})();
+</script>
+<script>
+/* перечитать патчноут из настроек, не дожидаясь следующей версии */
+function openWhats(){
+  var isEn=(typeof __LANG!=='undefined'&&__LANG==='en');
+  var ru=document.getElementById('wnBodyRu'),en=document.getElementById('wnBodyEn');
+  if(ru&&en){ru.style.display=isEn?'none':'';en.style.display=isEn?'':'none';}
+  document.getElementById('wnOverlay').style.display='flex';
+}
 </script>
 <script>${LANG_DICT_JS}</script>
 <script>${LANG_JS}</script>
