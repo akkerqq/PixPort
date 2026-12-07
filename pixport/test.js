@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const BASE = 'http://127.0.0.1:8765';
+const PORT = Number(process.env.PIXPORT_PORT) || 8765;
+const BASE = `http://127.0.0.1:${PORT}`;
 const FOLDER = process.argv[2];
 
 function get(url) {
@@ -20,7 +21,7 @@ function get(url) {
 function postChunk(token, cid, i, n, filename, buf) {
   return new Promise((res, rej) => {
     const req = http.request({
-      hostname: '127.0.0.1', port: 8765, method: 'POST',
+      hostname: '127.0.0.1', port: PORT, method: 'POST',
       path: `/u?t=${token}&cid=${cid}&i=${i}&n=${n}&name=${encodeURIComponent(filename)}`,
       headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': buf.length }
     }, r => {
@@ -47,7 +48,7 @@ function postChunkMulti(token, fields, filename, buf) {
   const body = Buffer.concat(parts);
   return new Promise((res, rej) => {
     const req = http.request({
-      hostname: '127.0.0.1', port: 8765, method: 'POST', path: `/u?t=${token}`,
+      hostname: '127.0.0.1', port: PORT, method: 'POST', path: `/u?t=${token}`,
       headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}`, 'Content-Length': body.length }
     }, r => {
       let d = '';
@@ -105,7 +106,7 @@ function postJson(url, obj) {
 
   // 0. окно выбора папки (до создания сессий): патчноут «что нового»
   const pick0 = await get(`${BASE}/`);
-  check('что нового: окно + текст версии', pick0.body.includes('id="wnOverlay"') && pick0.body.includes('pixport-wn-seen') && pick0.body.includes('Чат сессии'), 'патчноута нет');
+  check('что нового: окно + текст 1.2.1', pick0.body.includes('id="wnOverlay"') && pick0.body.includes('pixport-wn-seen') && pick0.body.includes('Новогодняя цена Pro'), 'патчноута нет');
   const wimg = await get(`${BASE}/assets/whatsnew.png`);
   check('что нового: баннер отдаётся', wimg.code === 200 && (wimg.headers['content-type'] || '').includes('image/png'), wimg.code + '');
 
@@ -114,7 +115,7 @@ function postJson(url, obj) {
   check('окно QR отдаёт 200', page.code === 200);
   check('галочка автозапуска в окне QR', page.body.includes('id="autoChk"') && page.body.includes('autostartSet'));
   check('автоподгон окна', page.body.includes('fitWin') && page.body.includes('__fitSoon'));
-  check('бейдж FREE/PRO + кнопка и модалка Pro', page.body.includes('id="planBadgeTop"') && page.body.includes('id="goProBtn"') && page.body.includes('id="proOverlay"') && page.body.includes('proPay'));
+  check('бейдж FREE/PRO + кнопка и модалка Pro', page.body.includes('id="planBadgeTop"') && page.body.includes('id="goProBtn"') && page.body.includes('id="proOverlay"') && page.body.includes('proPay') && page.body.includes('id="proPrice"'));
   const token = (page.body.match(/const token = '([^']+)'/) || [])[1];
   check('токен извлечён', !!token, token || 'нет');
 

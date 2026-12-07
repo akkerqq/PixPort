@@ -1,7 +1,3 @@
-**Session chat** — text and links from phone to PC with no internet, right from the upload page. Telegram-like look, everything duplicated as notes into the folder.
+**New Year Pro price** — 490 ₽ instead of 690 until December 31. Pay via SBP; key and receipt via @akka_manager.
 
-**PC to phone sharing** — drop files into the app window, a “From PC” section appears on the phone.
-
-**Folder hygiene** — we ask before a new QR whether to delete chat notes. Plus a manual cleanup button.
-
-**Resilience** — resume after page reload, a queue that survives single-file failures, faster on clean Wi-Fi. Plus diagnostics: server ping and copy-log button.
+**Holiday mood** — a garland and a New Year price badge in the QR window. Happy New Year!

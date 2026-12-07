@@ -5,7 +5,7 @@ const path = require('path');
 const sharp = require('sharp');
 const { mintKey, mintBoundKey, validateKey, activateKey, clearLicense, licenseState } = require('./license');
 
-const BASE = 'http://127.0.0.1:8765';
+const BASE = `http://127.0.0.1:${process.env.PIXPORT_PORT || 8765}`;
 const FOLDER = process.argv[2];
 
 function get(url) {

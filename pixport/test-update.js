@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const STUB_PORT = 8799;
-const APP_PORT = 8765;
+const APP_PORT = Number(process.env.PIXPORT_PORT) || 8765;
 const FOLDER = process.argv[2];
 
 let tag = 'v9.9.9'; // стаб отдаёт его как tag_name свежего релиза

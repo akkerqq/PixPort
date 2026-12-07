@@ -24,16 +24,29 @@ const sharp = require('sharp');
 const Busboy = require('busboy');
 const { licenseState, activateKey, clearLicense, isPro, machineId } = require('./license');
 
-const PORT = 8765;
+const PORT = Number(process.env.PIXPORT_PORT) || 8765; // PIXPORT_PORT — только для тестов рядом с запущенной программой
 const HOST = '0.0.0.0';
-const APP_VERSION = '1.2.0'; // видна в окне — по ней проверяем, та ли сборка
+const APP_VERSION = '1.2.1'; // видна в окне — по ней проверяем, та ли сборка
 // GitHub-репозиторий релизов: проверка обновлений тянет
 // https://api.github.com/repos/<repo>/releases/latest (тег vX.Y.Z + Setup-*.exe).
 const UPDATE_REPO = 'akkerqq/PixPort';
-// Оплата Pro: ссылку даст Platega/ЮKassa при подключении. Пока пусто —
-// кнопка «Купить» честно говорит «скоро», ключ уже вводится в настройках.
-const PRO_PAY_URL = '';
+// Оплата Pro: пока вручную по СБП. Кнопка «Купить» открывает чат поддержки,
+// где присылают ссылку на оплату и именной ключ. Позже сюда встанет ссылка
+// платёжного оператора — код окна менять не придётся.
+const PRO_PAY_URL = 'https://t.me/akka_manager';
 const TOKEN_TTL = 30 * 60 * 1000; // 30 минут — жёсткий предел жизни QR
+
+/* --- новогодний сезон: гирлянда и плашка в окне QR.
+ * Цена Pro 490 ₽ действует только в декабре 2026; с 1 января — снова 690.
+ * Проверка идёт по локальным часам ПК при каждой отрисовке страницы,
+ * поэтому открытая программа сама перестанет показывать акцию после срока. */
+function nySeason(now = new Date()) {
+  const m = now.getMonth() + 1, d = now.getDate();
+  return (m === 12 && d >= 1) || (m === 1 && d <= 7);
+}
+function proPrice(now = new Date()) {
+  return now.getFullYear() === 2026 && now.getMonth() === 11 ? 490 : 690;
+}
 
 /** Активные сессии: token -> { folder, created, received, closed } */
 const sessions = new Map();
@@ -683,6 +696,17 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && se
 }
 
 function qrPage(token, folder, net) {
+  const ny = nySeason();
+  const price = proPrice();
+  const promo = price < 690;
+  // плашка: в акцию зовёт в Pro, после 31-го просто поздравляет
+  const nyPill = !ny ? '' :
+    `<div class="nyPill${isPro() ? ' greet' : ''}"${isPro() ? '' : ' onclick="openPro()" role="button" tabindex="0"'}>${
+      isPro() || !promo ? '🎄 С Новым годом!' : `🎄 Новогодняя цена Pro — ${price} ₽ до 31 декабря`
+    }</div>`;
+  const proPriceHtml = promo
+    ? `🎄 <b>${price} ₽</b> <s>690 ₽</s> · 31.12.2026`
+    : `Pro: <b>${price} ₽</b>`;
   const netWarn = net && net.ok ? '' :
     `<div class="netwarn">⚠ Нет подключения к локальной сети — телефон не сможет загрузить фото. Проверь Wi-Fi на компьютере.</div>`;
   const netHint = net && net.ok ?
@@ -830,9 +854,34 @@ function qrPage(token, folder, net) {
   }
   #proPayBtn:hover { transform:scale(1.05); background-color:#ffb700; color:#2a1e00; box-shadow:0 6px 24px rgba(255,183,0,.45); }
   #proPayBtn:active { transform:scale(.98); }
+  /* --- Новый год: гирлянда сверху и плашка с ценой --- */
+  .nyGarland {
+    position:fixed; top:0; left:0; right:0; height:6px; z-index:5; pointer-events:none;
+    background:repeating-linear-gradient(90deg,#e63946 0 14px,#ffd166 14px 28px,#2a9d8f 28px 42px,#ffd166 42px 56px);
+    box-shadow:0 0 14px rgba(255,209,102,.55);
+    animation:nyTwinkle 2.2s ease-in-out infinite alternate;
+  }
+  @keyframes nyTwinkle { from { filter:brightness(.85); } to { filter:brightness(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .nyGarland { animation:none; } }
+  .nyPill {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    font-size:12.5px; font-weight:800; letter-spacing:.2px; line-height:1.2;
+    padding:7px 14px; border-radius:999px; cursor:pointer; text-align:center; max-width:100%;
+    color:#2a1e00; background:linear-gradient(135deg,#ffe08a,#ffb700);
+    border:1px solid rgba(255,183,0,.55); box-shadow:0 4px 16px rgba(255,183,0,.25);
+    transition:transform .15s ease, filter .2s ease;
+  }
+  .nyPill:hover { transform:translateY(-1px) scale(1.02); filter:brightness(1.04); }
+  .nyPill.greet { cursor:default; }
+  .nyPill.greet:hover { transform:none; filter:none; }
+  .proPrice { text-align:center; font-size:13.5px; color:var(--muted); margin-top:12px; line-height:1.5; }
+  .proPrice b { color:var(--ink); font-size:16px; }
+  .proPrice s { color:var(--muted); }
+  .proPayHint { text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
 <body>
+  ${ny ? '<div class="nyGarland"></div>' : ''}
   <div class="top">
     <div class="logo" style="position:relative">PixPort<span id="planBadgeTop" class="${isPro() ? 'pro' : 'free'}">${isPro() ? 'PRO' : 'FREE'}</span></div>
     <div style="display:flex;gap:8px">
@@ -842,6 +891,7 @@ function qrPage(token, folder, net) {
   </div>
   <div class="card">
   <div class="folder">📷 ${escapeHtml(folder)}</div>
+  ${nyPill}
   <div id="updBanner" onclick="updGo()" style="display:none;cursor:pointer;width:100%;background:var(--brand);color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:12px;text-align:center"><span id="updBannerText"></span></div>
   ${netWarn}
   <div id="qr"><img id="qrimg" alt="QR"></div>
@@ -931,9 +981,11 @@ function qrPage(token, folder, net) {
         <li data-i-html="proB1"><b>Оригинальное качество</b> фото — без потолка 960 px и сжатия.</li>
         <li data-i-html="proB2"><b>Файлы и видео</b> до 10 ГБ — как есть, без пережатия.</li>
       </ol>
+      <div class="proPrice" id="proPrice">${proPriceHtml}</div>
       <div style="margin-top:14px">
         <button id="proPayBtn" onclick="proPay()" data-i="proPay">Купить Pro</button>
       </div>
+      <div class="proPayHint">СБП · @akka_manager</div>
       <div id="payMsg" style="font-size:13px;color:var(--muted);min-height:18px;margin-top:8px;text-align:center"></div>
       <div class="closeRow"><button onclick="closePro()" data-i="btn_ok" style="background:var(--soft);color:var(--ink);border:1px solid var(--line)">Понятно</button></div>
     </div>
@@ -1558,7 +1610,7 @@ ru: {
   proB1: '<b>Оригинальное качество</b> фото — без потолка 960 px и сжатия.',
   proB2: '<b>Файлы и видео</b> до 10 ГБ — как есть, без пережатия.',
   proPay: 'Купить Pro',
-  proSoon: 'Продажи скоро откроются. А ключ уже можно ввести в ⚙ Настройках.',  netTitle: 'Подключение телефона',
+  proSoon: 'Оплата по СБП — напишите в поддержку @akka_manager, пришлём ссылку и ключ.',  netTitle: 'Подключение телефона',
   netDesc: 'Если сетей несколько и телефон не грузит — выбери другой адрес, QR перегенерируется.',
   langTitle: 'Язык / Language',
   menuTitle: 'Пункт в меню проводника',
@@ -1637,7 +1689,7 @@ en: {
   proB1: '<b>Original quality</b> photos — no 960 px cap, no extra compression.',
   proB2: '<b>Files & video</b> up to 10 GB — as is, no recompression.',
   proPay: 'Buy Pro',
-  proSoon: 'Sales opening soon. You can already enter a key in ⚙ Settings.',
+  proSoon: 'Pay via SBP — message @akka_manager and we will send the payment link and key.',
   netTitle: 'Phone connection',
   netDesc: 'Multiple networks and the phone won\'t load? Pick another address, the QR regenerates.',
   langTitle: 'Язык / Language',
@@ -2647,6 +2699,6 @@ async function start({ openBrowser = true } = {}) {
 }
 
 // запуск из консоли: node server.js "C:\папка"
-if (require.main === module) start({ openBrowser: true });
+if (require.main === module) start({ openBrowser: process.env.PIXPORT_NO_OPEN !== '1' });
 
 module.exports = { start, lanIp, lanIps, PORT, resolveFolder, APP_VERSION, UPDATE_REPO, PRO_PAY_URL };
