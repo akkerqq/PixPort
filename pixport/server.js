@@ -7,7 +7,7 @@
  *  2. Скан QR телефоном → страница загрузки (камера или галерея).
  *  3. Фото конвертируется в JPG и сразу кладётся в целевую папку.
  *
- * Токен живёт, пока открыто окно QR (закрыл окно — код мёртв) и не дольше 30 минут.
+ * Токен живёт, пока открыто окно QR (закрыл окно — код мёртв).
  * Порт: 8765. Управление только с localhost, приём загрузок — вся локальная сеть.
  */
 
@@ -34,7 +34,10 @@ const UPDATE_REPO = 'akkerqq/PixPort';
 // где присылают ссылку на оплату и именной ключ. Позже сюда встанет ссылка
 // платёжного оператора — код окна менять не придётся.
 const PRO_PAY_URL = 'https://t.me/akka_manager';
-const TOKEN_TTL = 30 * 60 * 1000; // 30 минут — жёсткий предел жизни QR
+// Токен жил жёсткие 30 минут и умирал прямо посреди заливки большого видео.
+// Теперь срок скользящий: любое обращение телефона продлевает сессию,
+// а SESSION_IDLE — только страховка от брошенных сессий, а не таймер для пользователя.
+const SESSION_IDLE = 24 * 60 * 60 * 1000;
 
 /* --- новогодняя цена.
  * 490 ₽ действует только в декабре 2026; с 1 января — снова 690.
@@ -124,16 +127,26 @@ function moveFile(tmp, dest) {
 /** Создать одноразовую сессию для папки. */
 function createSession(folder) {
   const token = crypto.randomBytes(12).toString('base64url');
-  sessions.set(token, { folder, created: Date.now(), received: 0, files: [], msgs: [], share: [], shareSeq: 1 });
+  sessions.set(token, { folder, created: Date.now(), seen: Date.now(), received: 0, files: [], msgs: [], share: [], shareSeq: 1 });
   console.log(`\n[QR] Папка: ${folder}`);
-  console.log(`[QR] Ссылка живёт 30 минут или до закрытия окна QR.\n`);
+  console.log(`[QR] Ссылка живёт, пока открыто окно QR.\n`);
   return token;
 }
 
-/** Уборка протухших сессий. */
+/** Живая сессия по токену: продлевает её и отвечает null, если сессия брошена совсем. */
+function touchSession(token) {
+  const s = sessions.get(token);
+  if (!s) return null;
+  const now = Date.now();
+  if (now - (s.seen || s.created) > SESSION_IDLE) { sessions.delete(token); return null; }
+  s.seen = now;
+  return s;
+}
+
+/** Уборка брошенных сессий (окно закрыли аварийно, /api/close не дошёл). */
 setInterval(() => {
   for (const [t, s] of sessions) {
-    if (Date.now() - s.created > TOKEN_TTL) sessions.delete(t);
+    if (Date.now() - (s.seen || s.created) > SESSION_IDLE) sessions.delete(t);
   }
 }, 60 * 1000).unref();
 
@@ -883,7 +896,7 @@ function qrPage(token, folder, net) {
     <input type="file" id="shareIn" multiple style="display:none">
     <div class="hint" data-i="shareHint">или перетащи файлы в это окно — телефон заберёт их по ссылке ниже</div>
   </div>
-  <div class="hint" data-i="hint_scan">Сканируй камерой телефона · код живёт 30 минут</div>
+  <div class="hint" data-i="hint_scan">Сканируй камерой телефона · код живёт, пока окно открыто</div>
   ${netHint}
   <div class="hint">PixPort v${APP_VERSION}</div>
   </div>
@@ -940,7 +953,7 @@ function qrPage(token, folder, net) {
         <li data-i-html="help2"><b>Наведи камеру телефона</b> на QR-код.</li>
         <li data-i-html="help3"><b>Сними фото</b> или выбери из галереи — оно сразу окажется в папке на компьютере.</li>
       </ol>
-      <div class="note" data-i="helpNote">Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт 30 минут. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).</div>
+      <div class="note" data-i="helpNote">Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт, пока открыто окно программы. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).</div>
       <div class="closeRow"><button onclick="closeHelp()" data-i="btn_ok">Понятно</button></div>
     </div>
   </div>
@@ -1548,14 +1561,14 @@ ru: {
   status_wait: 'Ожидание телефона…',
   btn_new: 'Новый QR', btn_close: 'Закрыть', btn_open: 'Открыть папку',
   btn_pick: 'Сменить папку', btn_settings: '⚙ Настройки',
-  hint_scan: 'Сканируй камерой телефона · код живёт 30 минут',
+  hint_scan: 'Сканируй камерой телефона · код живёт, пока окно открыто',
   phone_via: 'Телефон подключается к {ip} · оба должны быть в одном Wi-Fi',
   dropHint: '…или перетащи папку сюда',
   helpLink: 'Как пользоваться', helpTitle: 'Как пользоваться PixPort',
   help1: '<b>Выбери папку</b> — кнопкой, перетаскиванием в окно, правым кликом в проводнике или <b>Ctrl+Alt+Q</b> в открытой папке.',
   help2: '<b>Наведи камеру телефона</b> на QR-код.',
   help3: '<b>Сними фото</b> или выбери из галереи — оно сразу окажется в папке на компьютере.',
-  helpNote: 'Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт 30 минут. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).',
+  helpNote: 'Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт, пока открыто окно программы. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).',
   btn_ok: 'Понятно', setTitle: '⚙ Настройки',
   subTitle: 'Подписка PixPort',
   subDescFree: 'Бесплатно: фото до 960 px со сжатием. С ключом Pro — оригинальное качество без ограничений.',
@@ -1627,14 +1640,14 @@ en: {
   status_wait: 'Waiting for phone…',
   btn_new: 'New QR', btn_close: 'Close', btn_open: 'Open folder',
   btn_pick: 'Change folder', btn_settings: '⚙ Settings',
-  hint_scan: 'Scan with your phone camera · code lives 30 minutes',
+  hint_scan: 'Scan with your phone camera · code lives while the window is open',
   phone_via: 'Phone connects to {ip} · both must be on the same Wi-Fi',
   dropHint: '…or drag a folder here',
   helpLink: 'How to use', helpTitle: 'How to use PixPort',
   help1: '<b>Pick a folder</b> — with the button, by dragging into the window, right-clicking it in Explorer, or <b>Ctrl+Alt+Q</b> inside it.',
   help2: '<b>Point your phone camera</b> at the QR code.',
   help3: '<b>Take a photo</b> or pick from gallery — it lands straight in the PC folder.',
-  helpNote: 'Phone and PC must be on the same Wi-Fi (no router around — tether from your phone, that works too). QR lives 30 minutes. Closing the window minimizes to tray — the hotkey keeps working. Phone won\'t open the page? Allow PixPort through the Windows firewall (port 8765).',
+  helpNote: 'Phone and PC must be on the same Wi-Fi (no router around — tether from your phone, that works too). QR lives while the window is open. Closing the window minimizes to tray — the hotkey keeps working. Phone won\'t open the page? Allow PixPort through the Windows firewall (port 8765).',
   btn_ok: 'Got it', setTitle: '⚙ Settings',
   subTitle: 'PixPort subscription',
   subDescFree: 'Free: photos up to 960 px, compressed. With a Pro key — original quality, no limits.',
@@ -1915,9 +1928,8 @@ async function ingestChunk(s, cidRaw, iRaw, nRaw, nameRaw, body) {
 async function handleChunk(req, res, token, p) {
   // octet-путь (старые dev-сборки): тело — сырые байты, параметры — в query.
   // Новые шлют multipart через общий busboy ниже — для middlebox неотличимо от фото.
-  const s = sessions.get(token);
+  const s = touchSession(token);
   if (!s) return json(res, 404, { ok: false, error: 'QR устарел' });
-  if (Date.now() - s.created > TOKEN_TTL) { sessions.delete(token); return json(res, 404, { ok: false, error: 'QR устарел' }); }
   let body;
   try { body = await readBody(req, CHUNK_MAX); }
   catch (e) { return json(res, 500, { ok: false, error: 'Кусок больше 32 МБ' }); }
@@ -1948,9 +1960,8 @@ function pushMsg(s, from, text) {
 }
 
 async function handleMsg(req, res, token, from) {
-  const s = sessions.get(token);
+  const s = touchSession(token);
   if (!s) return json(res, 404, { ok: false, error: 'QR устарел' });
-  if (Date.now() - s.created > TOKEN_TTL) { sessions.delete(token); return json(res, 404, { ok: false, error: 'QR устарел' }); }
   let body;
   try { body = await readBody(req, 16 * 1024); }
   catch (e) { return json(res, 500, { ok: false, error: 'Слишком длинное' }); }
@@ -2005,9 +2016,8 @@ function sharePub(list) {
 }
 
 async function handleGet(req, res, token, id) {
-  const s = sessions.get(token);
+  const s = touchSession(token);
   if (!s) return json(res, 404, { ok: false, error: 'QR устарел' });
-  if (Date.now() - s.created > TOKEN_TTL) { sessions.delete(token); return json(res, 404, { ok: false, error: 'QR устарел' }); }
   const e = s.share.find(x => x.id === id);
   if (!e) return json(res, 404, { ok: false, error: 'Нет такого файла' });
   let st;
@@ -2023,9 +2033,8 @@ async function handleGet(req, res, token, id) {
 }
 
 async function handleUpload(req, res, token) {
-  const s = sessions.get(token);
+  const s = touchSession(token);
   if (!s) return json(res, 404, { ok: false, error: 'QR устарел' });
-  if (Date.now() - s.created > TOKEN_TTL) { sessions.delete(token); return json(res, 404, { ok: false, error: 'QR устарел' }); }
 
   // чанки больших файлов — мимо multipart (см. handleChunk)
   try {
@@ -2174,7 +2183,7 @@ async function checkUpdate() {
 async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://x');
   const q = url.searchParams.get('t') || '';
-  const s = q ? sessions.get(q) : null;
+  const s = q ? touchSession(q) : null; // каждое обращение продлевает сессию
 
   /* --- только с localhost: управление --- */
   if (url.pathname === '/favicon.ico' && req.method === 'GET') {
@@ -2378,7 +2387,7 @@ background:var(--brand);color:var(--brand-ink);cursor:pointer}button:active{tran
 <li data-i-html="help2"><b>Наведи камеру телефона</b> на QR-код.</li>
 <li data-i-html="help3"><b>Сними фото</b> или выбери из галереи — оно сразу окажется в папке на компьютере.</li>
 </ol>
-<div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px" data-i="helpNote">Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт 30 минут. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).</div>
+<div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px" data-i="helpNote">Телефон и компьютер должны быть в одном Wi-Fi (нет роутера — раздай точку доступа с телефона, тоже сработает). QR-код живёт, пока открыто окно программы. Закрытие окна сворачивает программу в трей — хоткей продолжает работать. Телефон не открывает страницу? Разреши PixPort в брандмауэре Windows (порт 8765).</div>
 <div style="text-align:right;margin-top:14px"><button id="helpOk" style="font-size:14px" data-i="btn_ok">Понятно</button></div>
 </div>
 </div>
