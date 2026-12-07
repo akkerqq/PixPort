@@ -58,7 +58,7 @@ footer a{color:var(--muted);margin-right:16px}
 <h1>Фото с телефона — сразу в нужную папку на ПК</h1>
 <p>Наведи камеру на QR-код, сними фото — оно уже на компьютере.<br>Без проводов, мессенджеров и облаков.</p>
 <a class="btn primary" href="#download">Скачать для Windows</a>
-<a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 690 ₽</a>
+<a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 490 ₽</a>
 </div>
 
 <section id="how">
@@ -78,23 +78,23 @@ footer a{color:var(--muted);margin-right:16px}
 <tr><th></th><th>Free</th><th>Pro</th></tr>
 <tr><td>Качество фото</td><td>до 960 px со сжатием</td><td><b>оригинал без ограничений</b></td></tr>
 <tr><td>Файлы и видео</td><td>только фото</td><td><b>что угодно, до 10 ГБ, как есть</b></td></tr>
-<tr><td>Цена</td><td class="price">0 ₽</td><td class="price">690 ₽ <span class="note">разовый платёж, навсегда</span></td></tr>
+<tr><td>Цена</td><td class="price">0 ₽</td><td class="price"><s style="color:var(--muted)">690 ₽</s> <b>490 ₽</b> <span class="note">новогодняя цена до 31 декабря</span></td></tr>
 </table>
-<p><a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 690 ₽</a></p>
-<p>Для покупки укажите почту (сюда придёт ключ) и код из приложения (⚙ Настройки → Подписка — ключ привязывается к нему). Онлайн-оплата картой и СБП появится на сайте после подключения эквайринга.</p>
+<p><a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 490 ₽</a></p>
+<p>Для покупки укажите почту (сюда придёт ключ) и код из приложения (⚙ Настройки → Подписка — ключ привязывается к нему). Оплата вручную по СБП: после оформления напишите в Telegram <a href="https://t.me/akka_manager">@akka_manager</a> — пришлём ссылку на оплату, ключ и чек самозанятого.</p>
 <p class="note">Возврат — в течение 14 дней с момента оплаты по обращению в поддержку. Подробнее: <a href="terms.html">Пользовательское соглашение</a>.</p>
 </section>
 
 <section id="buy">
-<h2>Купить Pro — 690 ₽ навсегда</h2>
+<h2>Купить Pro — 490 ₽ до 31 декабря</h2>
 <div class="steps">
 <div class="step"><b>1. Почта и код</b>В окне покупки укажите почту для ключа и код из приложения (⚙ Настройки → Подписка) — оба поля обязательны.</div>
-<div class="step"><b>2. Способ оплаты</b>Выберите СБП или карту. Оплата пройдёт прямо здесь, на сайте.</div>
-<div class="step"><b>3. Получите ключ</b>Именной ключ под ваш код ПК придёт на указанную почту — введите его в программе.</div>
+<div class="step"><b>2. Оплата по СБП</b>Нажмите «Оформить заказ» — скопируйте данные и отправьте в Telegram. Ссылку на оплату 490 ₽ пришлём в чате.</div>
+<div class="step"><b>3. Получите ключ</b>Именной ключ под ваш код ПК и чек самозанятого придут на указанную почту — обычно в течение дня.</div>
 </div>
 <div style="margin-top:16px">
-<p style="font-weight:700;margin:0 0 8px">Способ оплаты — на выбор в окне покупки:</p>
-<p><a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 690 ₽</a></p>
+<p style="font-weight:700;margin:0 0 8px">Оплата по СБП, вручную — ключ и чек в течение дня:</p>
+<p><a class="btn gold" href="#buy" onclick="openPay(event)">Купить Pro — 490 ₽</a></p>
 </div>
 </section>
 
@@ -118,16 +118,15 @@ footer a{color:var(--muted);margin-right:16px}
 </div></footer>
 <div class="paymodal" id="payModal" onclick="if(event.target===this)closePay()">
 <div class="paybox">
-<h3>Оплата Pro — 690 ₽</h3>
-<p class="sub">Разовый платёж, ключ навсегда.</p>
+<h3>PixPort Pro — 490 ₽ до 31 декабря</h3>
+<p class="sub">Новогодняя цена. Разовый платёж, ключ навсегда.</p>
 <p style="font-weight:700;margin:0 0 6px;font-size:15px">1. Почта для ключа <span style="color:#c00">*</span></p>
 <input id="payEmail" type="email" placeholder="you@example.com" style="width:100%;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px">
 <p style="font-weight:700;margin:0 0 6px;font-size:15px">2. Код из приложения <span style="color:#c00">*</span></p>
 <input id="payCode" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" style="width:100%;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:4px;font-family:ui-monospace,monospace">
 <p class="note" style="margin:0 0 12px">Код — в программе: ⚙ Настройки → Подписка. Ключ привязывается к нему.</p>
-<p style="font-weight:700;margin:0 0 8px;font-size:15px">3. Способ оплаты</p>
-<button class="payopt" onclick="paySoon('sbp')">💳 СБП<small>QR или приложение банка</small></button>
-<button class="payopt" onclick="paySoon('card')">💷 Банковская карта<small>Visa, МИР и другие</small></button>
+<p style="font-weight:700;margin:0 0 8px;font-size:15px">3. Оплата по СБП</p>
+<button class="payopt" onclick="paySoon('sbp')">💳 Оформить заказ · СБП<small>490 ₽ · до 31 декабря</small></button>
 <p class="paystatus" id="paySoon"></p>
 <div id="payTicket" style="display:none;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:14px"></div>
 <button class="payclose" onclick="closePay()">Закрыть</button>
@@ -149,13 +148,13 @@ function paySoon(method){
   tk.style.display='none';
   if(!v){st.style.display='block';st.textContent='Заполните почту и код из приложения — без них ключ не выдать.';return;}
   var d=new Date(), num='PP-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-  var how=method==='card'?'Банковская карта':'СБП';
-  st.style.display='block';st.textContent='Оплата этим способом будет скоро доступна.';
-  tk.dataset.order='Заказ PixPort Pro\nНомер: '+num+'\nСумма: 690 ₽\nСпособ: '+how+'\nПочта: '+v.email+'\nКод ПК: '+v.code;
+  var how='СБП';
+  st.style.display='block';st.textContent='Оплата по СБП. Скопируйте данные заказа и отправьте в Telegram: @akka_manager — пришлём ссылку и ключ.';
+  tk.dataset.order='Заказ PixPort Pro\nНомер: '+num+'\nСумма: 490 ₽ (новогодняя цена до 31 декабря)\nСпособ: '+how+'\nПочта: '+v.email+'\nКод ПК: '+v.code;
   tk.innerHTML='';
-  var t1=document.createElement('div');t1.innerHTML='<b>Ваш заказ '+num+'</b> · 690 ₽ · '+how;
+  var t1=document.createElement('div');t1.innerHTML='<b>Ваш заказ '+num+'</b> · 490 ₽ · '+how;
   var t2=document.createElement('div');t2.style.color='var(--muted)';t2.style.margin='4px 0 8px';t2.textContent='Почта: '+v.email+' · Код ПК: '+v.code;
-  var t3=document.createElement('div');t3.style.marginBottom='8px';t3.textContent='Скопируйте данные и отправьте их в поддержку — ключ придёт на почту.';
+  var t3=document.createElement('div');t3.style.marginBottom='8px';t3.textContent='Скопируйте данные и отправьте в Telegram — пришлём ссылку на оплату и ключ.';
   var cp=document.createElement('button');cp.className='btn gold';cp.style.border='0';cp.style.cursor='pointer';cp.style.fontSize='15px';cp.style.padding='10px 20px';cp.textContent='Скопировать данные заказа';
   cp.onclick=function(){
     var txt=tk.dataset.order;
@@ -163,7 +162,8 @@ function paySoon(method){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(function(){});
     else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}
   };
-  tk.appendChild(t1);tk.appendChild(t2);tk.appendChild(t3);tk.appendChild(cp);
+  var tg=document.createElement('a');tg.href='https://t.me/akka_manager';tg.target='_blank';tg.rel='noopener';tg.className='btn gold';tg.style.cssText='display:inline-block;margin-left:8px;text-decoration:none;border:0;cursor:pointer;font-size:15px;padding:10px 20px';tg.textContent='Открыть Telegram · @akka_manager';
+  tk.appendChild(t1);tk.appendChild(t2);tk.appendChild(t3);tk.appendChild(cp);tk.appendChild(tg);
   tk.style.display='block';
 }
 </script>
