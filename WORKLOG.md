@@ -96,6 +96,7 @@ cd pixport && npm run dist     # иконка + electron-packager + Inno Setup
 - Тег `v1.2.1` уже пушился несколько раз с `--force`; после публикации релиза так делать нельзя.
 - Pages API отдаёт 404, но сайт живой; проверять через `curl` с cache-buster (`?v=$(date +%s)`).
 - Сборка иконки: `node make-icon.js && node make-ico.js`; `npm run dist` делает это сам до упаковки.
+- Синяя иконка у установщика в `Downloads` — это старый `PixPort-Setup-1.2.0.exe`; у 1.2.1 эмблема зелёная во всех размерах `.ico` (проверено 16–256 px). Explorer кэширует иконки: помогает `ie4uinit.exe -show`. Сайт получил `docs/favicon.ico` и `docs/icon.png` (зелёные).
 - Инсталлер Inno Setup: `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`.
 
 ## Ключевые файлы
@@ -106,6 +107,7 @@ cd pixport && npm run dist     # иконка + electron-packager + Inno Setup
 - `pixport/make-icon.js`, `pixport/make-ico.js`, `pixport/assets/icon.*` — сезонная эмблема.
 - `pixport/whatsnew.ru.txt`, `pixport/whatsnew.en.txt` — патчноут.
 - `docs/index.html`, `docs/terms.html` — сайт и соглашение.
+- `docs/favicon.ico`, `docs/icon.png` — зелёная эмблема для вкладки браузера.
 - `pixport/dist/PixPort-Setup-1.2.1.exe` — готовый инсталлер (в git не входит).
 
 ## Статус
