@@ -36,14 +36,10 @@ const UPDATE_REPO = 'akkerqq/PixPort';
 const PRO_PAY_URL = 'https://t.me/akka_manager';
 const TOKEN_TTL = 30 * 60 * 1000; // 30 минут — жёсткий предел жизни QR
 
-/* --- новогодний сезон: гирлянда и плашка в окне QR.
- * Цена Pro 490 ₽ действует только в декабре 2026; с 1 января — снова 690.
+/* --- новогодняя цена.
+ * 490 ₽ действует только в декабре 2026; с 1 января — снова 690.
  * Проверка идёт по локальным часам ПК при каждой отрисовке страницы,
  * поэтому открытая программа сама перестанет показывать акцию после срока. */
-function nySeason(now = new Date()) {
-  const m = now.getMonth() + 1, d = now.getDate();
-  return (m === 12 && d >= 1) || (m === 1 && d <= 7);
-}
 function proPrice(now = new Date()) {
   return now.getFullYear() === 2026 && now.getMonth() === 11 ? 490 : 690;
 }
@@ -696,17 +692,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && se
 }
 
 function qrPage(token, folder, net) {
-  const ny = nySeason();
   const price = proPrice();
   const promo = price < 690;
-  // плашка: в акцию зовёт в Pro, после 31-го просто поздравляет
-  const nyPill = !ny ? '' :
-    `<div class="nyPill${isPro() ? ' greet' : ''}"${isPro() ? '' : ' onclick="openPro()" role="button" tabindex="0"'}>${
-      isPro() || !promo ? '🎄 С Новым годом!' : `🎄 Новогодняя цена Pro — ${price} ₽ до 31 декабря`
-    }</div>`;
+  // цена тихой строкой в модалке: акция видна, но не спорит с QR
   const proPriceHtml = promo
-    ? `🎄 <b>${price} ₽</b> <s>690 ₽</s> · 31.12.2026`
-    : `Pro: <b>${price} ₽</b>`;
+    ? `<s>690 ₽</s> <b>${price} ₽</b><span class="proPriceNote">новогодняя цена до 31 декабря</span>`
+    : `<b>${price} ₽</b>`;
   const netWarn = net && net.ok ? '' :
     `<div class="netwarn">⚠ Нет подключения к локальной сети — телефон не сможет загрузить фото. Проверь Wi-Fi на компьютере.</div>`;
   const netHint = net && net.ok ?
@@ -854,34 +845,14 @@ function qrPage(token, folder, net) {
   }
   #proPayBtn:hover { transform:scale(1.05); background-color:#ffb700; color:#2a1e00; box-shadow:0 6px 24px rgba(255,183,0,.45); }
   #proPayBtn:active { transform:scale(.98); }
-  /* --- Новый год: гирлянда сверху и плашка с ценой --- */
-  .nyGarland {
-    position:fixed; top:0; left:0; right:0; height:6px; z-index:5; pointer-events:none;
-    background:repeating-linear-gradient(90deg,#e63946 0 14px,#ffd166 14px 28px,#2a9d8f 28px 42px,#ffd166 42px 56px);
-    box-shadow:0 0 14px rgba(255,209,102,.55);
-    animation:nyTwinkle 2.2s ease-in-out infinite alternate;
-  }
-  @keyframes nyTwinkle { from { filter:brightness(.85); } to { filter:brightness(1.25); } }
-  @media (prefers-reduced-motion: reduce) { .nyGarland { animation:none; } }
-  .nyPill {
-    display:inline-flex; align-items:center; justify-content:center; gap:6px;
-    font-size:12.5px; font-weight:800; letter-spacing:.2px; line-height:1.2;
-    padding:7px 14px; border-radius:999px; cursor:pointer; text-align:center; max-width:100%;
-    color:#2a1e00; background:linear-gradient(135deg,#ffe08a,#ffb700);
-    border:1px solid rgba(255,183,0,.55); box-shadow:0 4px 16px rgba(255,183,0,.25);
-    transition:transform .15s ease, filter .2s ease;
-  }
-  .nyPill:hover { transform:translateY(-1px) scale(1.02); filter:brightness(1.04); }
-  .nyPill.greet { cursor:default; }
-  .nyPill.greet:hover { transform:none; filter:none; }
   .proPrice { text-align:center; font-size:13.5px; color:var(--muted); margin-top:12px; line-height:1.5; }
-  .proPrice b { color:var(--ink); font-size:16px; }
-  .proPrice s { color:var(--muted); }
+  .proPrice b { color:var(--brand); font-size:17px; }
+  .proPrice s { color:var(--muted); margin-right:5px; }
+  .proPriceNote { display:block; font-size:12px; color:var(--muted); margin-top:2px; }
   .proPayHint { text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
 <body>
-  ${ny ? '<div class="nyGarland"></div>' : ''}
   <div class="top">
     <div class="logo" style="position:relative">PixPort<span id="planBadgeTop" class="${isPro() ? 'pro' : 'free'}">${isPro() ? 'PRO' : 'FREE'}</span></div>
     <div style="display:flex;gap:8px">
@@ -891,7 +862,6 @@ function qrPage(token, folder, net) {
   </div>
   <div class="card">
   <div class="folder">📷 ${escapeHtml(folder)}</div>
-  ${nyPill}
   <div id="updBanner" onclick="updGo()" style="display:none;cursor:pointer;width:100%;background:var(--brand);color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:12px;text-align:center"><span id="updBannerText"></span></div>
   ${netWarn}
   <div id="qr"><img id="qrimg" alt="QR"></div>
